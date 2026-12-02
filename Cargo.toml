@@ -1,0 +1,31 @@
+[package]
+name = "chipsoft-j2534"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["Maarten"]
+description = "Drive CHIPSOFT J2534 Lite/Mid/Pro vehicle diagnostic adapters without the vendor DLL, on macOS, Linux and Windows"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dezemand/chipsoft-j2534"
+documentation = "https://docs.rs/chipsoft-j2534"
+readme = "README.md"
+keywords = ["j2534", "passthru", "obd", "kwp2000", "automotive"]
+categories = ["hardware-support", "api-bindings"]
+include = ["src/**", "examples/**", "README.md", "PROTOCOL.md", "LICENSE-*", "Cargo.toml"]
+
+[dependencies]
+serialport = { version = "4.10.1", default-features = false, optional = true }
+
+[features]
+default = ["serial"]
+serial = ["dep:serialport"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"
+
+[[example]]
+name = "info"
+required-features = ["serial"]
