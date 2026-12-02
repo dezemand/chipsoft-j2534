@@ -38,10 +38,23 @@ jobs:
 
       - run: cargo test --all-targets --locked
 
+      # The first version has to be published by hand (crates.io trusted
+      # publishing needs the crate to exist); its tag then only makes the
+      # GitHub release.
+      - name: already on crates.io?
+        id: published
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          code=$(curl -s -o /dev/null -w '%{http_code}' -A "github-actions ($GITHUB_REPOSITORY)" \
+            "https://crates.io/api/v1/crates/chipsoft-j2534/$version")
+          echo "exists=$([ "$code" = 200 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.published.outputs.exists != 'true'
         id: auth
 
       - run: cargo publish --locked
+        if: steps.published.outputs.exists != 'true'
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
